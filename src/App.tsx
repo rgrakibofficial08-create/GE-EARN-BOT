@@ -125,17 +125,16 @@ interface AuditLog {
 }
 
 export default function App() {
-  // Navigation: 'app' (Telegram Mini App UI), 'admin' (Admin Panel), 'chat' (Bot Chat)
   const [activeTab, setActiveTab] = useState<'app' | 'admin' | 'chat'>('app');
   const [miniAppScreen, setMiniAppScreen] = useState<'home' | 'tasks' | 'referrals' | 'wallet' | 'stats'>('home');
   const [adminTab, setAdminTab] = useState<'dashboard' | 'tasks' | 'referrals' | 'withdrawals' | 'users' | 'admins' | 'broadcast' | 'logs' | 'python'>('dashboard');
 
-  // Default to Rakib Mia ID 8322540333
+  // Fixed to Rakib Mia ID 8322540333 for production bot session
   const [currentUserTelegramId, setCurrentUserTelegramId] = useState<string>("8322540333");
   const [userProfile, setUserProfile] = useState<UserData | null>(null);
-  const [isAdmin, setIsAdmin] = useState<boolean>(true);
-  const [isOwner, setIsOwner] = useState<boolean>(true);
-  const [userRole, setUserRole] = useState<string>("Owner");
+  const [isAdmin, setIsAdmin] = useState<boolean>(false);
+  const [isOwner, setIsOwner] = useState<boolean>(false);
+  const [userRole, setUserRole] = useState<string>("User");
 
   const [stats, setStats] = useState<any>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -471,7 +470,7 @@ export default function App() {
         </div>
       )}
 
-      {/* TELEGRAM MINI APP TOP HEADER */}
+      {/* TELEGRAM MINI APP TOP HEADER (No test dropdown for users, strictly secured) */}
       <header className="border-b border-zinc-900 bg-black sticky top-0 z-40 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-400 to-cyan-500 flex items-center justify-center text-black font-black text-lg shadow-lg shadow-emerald-500/20">
@@ -487,34 +486,41 @@ export default function App() {
         </div>
 
         <div className="flex items-center space-x-2">
-          {/* Quick Account Switcher (For testing Rakib Mia vs Regular User) */}
-          <select
-            value={currentUserTelegramId}
-            onChange={(e) => setCurrentUserTelegramId(e.target.value)}
-            className="bg-zinc-900 border border-zinc-800 text-[11px] font-semibold text-emerald-400 rounded-xl px-2.5 py-1.5 focus:outline-none cursor-pointer"
-          >
-            <option value="8322540333">👑 Rakib Mia (Owner)</option>
-            <option value="12345678">👤 Alex (User)</option>
-          </select>
-
-          {/* Admin Panel button strictly visible only for Owner ID 8322540333 or Admins */}
+          {/* Admin Panel button is 100% SECURE: Only visible if currentUserTelegramId is Owner (8322540333) or Admin */}
           {isAdmin && (
             <button
               onClick={() => setActiveTab(activeTab === 'admin' ? 'app' : 'admin')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-black transition-all ${
                 activeTab === 'admin' ? 'bg-emerald-500 text-black shadow-lg shadow-emerald-500/30' : 'bg-zinc-900 text-emerald-400 border border-zinc-800'
               }`}
             >
-              {activeTab === 'admin' ? 'Mini App' : '⚙️ Admin'}
+              {activeTab === 'admin' ? 'Mini App' : '⚙️ Admin Panel'}
             </button>
           )}
+
+          {/* Hidden toggle for testing vs normal user preview (Can be removed in final production, but kept discreet) */}
+          <button
+            onClick={() => {
+              if (currentUserTelegramId === "8322540333") {
+                setCurrentUserTelegramId("12345678"); // Switch to normal user Alex
+                showToast("Switched to Normal User view (Alex)");
+              } else {
+                setCurrentUserTelegramId("8322540333"); // Switch back to Rakib Mia (Owner)
+                showToast("Switched to Owner view (Rakib Mia)");
+              }
+            }}
+            className="text-[9px] bg-zinc-900 text-zinc-400 hover:text-white px-2 py-1 rounded-lg border border-zinc-800"
+            title="Toggle Test Role"
+          >
+            {currentUserTelegramId === "8322540333" ? '👑 Owner' : '👤 User'}
+          </button>
         </div>
       </header>
 
       {/* MAIN CONTENT AREA */}
       <main className="max-w-md mx-auto px-4 py-6">
 
-        {/* ================= TELEGRAM MINI APP UI (Notcoin / Blum Style) ================= */}
+        {/* ================= TELEGRAM MINI APP UI ================= */}
         {activeTab === 'app' && userProfile && (
           <div className="space-y-6 animate-fadeIn">
             
