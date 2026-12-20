@@ -1,0 +1,6 @@
+{
+  "name": "GE EARN BOT - USDT Earning Platform",
+  "description": "Professional Telegram USDT Task & Referral Earning Bot and Web Admin Dashboard",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
